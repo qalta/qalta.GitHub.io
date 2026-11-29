@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    // Профиль: только сам пользователь
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Коды приглашения: подросток создаёт свой, родитель читает по коду
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.kid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.kid == request.auth.uid;
+    }
+
+    // Общие данные подростка: бюджет, цели, запросы, сообщения, сводка по категориям
+    match /kids/{kid} {
+      allow read: if signedIn() && (request.auth.uid == kid || request.auth.uid in resource.data.parents);
+
+      allow create: if signedIn() && request.auth.uid == kid && request.resource.data.parents.size() == 0;
+
+      allow update: if signedIn() && (
+        // сам подросток: может менять всё, родителей — только убирать
+        (request.auth.uid == kid && resource.data.parents.hasAll(request.resource.data.parents))
+        // родитель: только бюджет, запросы, сообщения и цели
+        || (request.auth.uid in resource.data.parents
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['budget', 'req', 'msgs', 'goals']))
+        // подключение родителя по коду: добавить только себя
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parents'])
+            && request.resource.data.parents.hasAll(resource.data.parents)
+            && request.resource.data.parents.size() == resource.data.parents.size() + 1
+            && request.auth.uid in request.resource.data.parents)
+      );
+
+      // Отдельные траты: родитель видит их, только если подросток разрешил «все траты»
+      match /private/{docId} {
+        allow read: if signedIn() && (
+          request.auth.uid == kid
+          || (request.auth.uid in get(/databases/$(database)/documents/kids/$(kid)).data.parents
+              && get(/databases/$(database)/documents/kids/$(kid)).data.priv == 'all'));
+        allow write: if signedIn() && request.auth.uid == kid;
+      }
+    }
+  }
+}

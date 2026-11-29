@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qalta</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, confident money tool for teens — clear, not childish
+   IDEA: a pocket (қалта) — a wallet card on top, the week's spending underneath
+   PICTURE: the big balance card with the week's budget meter, working at load
+   COLOUR and TYPE: from the logo — black, warm gold gradient, cream; Onest
+   LAYOUT: card band full width, then input+history left, categories/goals/tip right; stack under 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1ea,#0d0c0b);--panel:light-dark(#ffffff,#1a1816);--ink:light-dark(#16120d,#f3e9df);
+--mute:light-dark(#7a6f63,#a89c8e);--line:light-dark(#e8dfd3,#2c2925);
+--sky:#e3a548;--sky2:light-dark(#9a6510,#f5c56a);--gold:#f2bd5e;--red:light-dark(#d23c3c,#ff7a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.top{background:radial-gradient(120% 90% at 85% 0%,#2a2216 0%,#0a0a0a 60%);color:#f3e9df;padding:20px max(5vw,16px) 56px}
+.bar{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo img{width:40px;height:40px;border-radius:11px;display:block;box-shadow:0 0 0 1px rgba(243,233,223,.15)}
+.lang{display:flex;background:rgba(243,233,223,.1);border-radius:12px;padding:3px}
+.lang button{border:0;background:none;color:#f3e9df;padding:8px 14px;border-radius:9px;cursor:pointer;min-height:40px;font-weight:500}
+.lang button.on{background:linear-gradient(135deg,#f7cd72,#d4953f);color:#111}
+.card{max-width:1100px;margin:22px auto 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.label{font-size:15px;opacity:.85}
+.big{font-size:clamp(40px,8vw,64px);font-weight:800;line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+.meter{height:14px;background:rgba(243,233,223,.14);border-radius:9px;overflow:hidden;margin-top:14px}
+.meter b{display:block;height:100%;background:linear-gradient(90deg,#d4953f,#f7cd72);border-radius:9px;transition:width .5s}
+.sub{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;opacity:.9;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:rgba(243,233,223,.07);border:1px solid rgba(243,233,223,.1);border-radius:16px;padding:14px 16px}
+.stat strong{display:block;font-size:24px;font-weight:700;white-space:nowrap}
+.stat button{background:none;border:0;color:#f2bd5e;text-decoration:underline;padding:0;cursor:pointer;font-size:13px;opacity:.85}
+main{max-width:1100px;margin:-34px auto 40px;padding:0 max(5vw,16px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+.box{background:var(--panel);border-radius:20px;padding:20px;box-shadow:0 2px 0 var(--line),0 10px 30px -18px rgba(40,25,0,.35)}
+.col{display:grid;gap:20px;align-content:start}
+h2{font-size:19px;margin:0 0 12px;font-weight:700}
+form.add{display:flex;gap:8px}
+form.add input{flex:1;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;font-size:16px;min-height:50px}
+form.add input:focus{outline:none;border-color:var(--sky)}
+.btn{border:0;background:linear-gradient(135deg,#f7cd72,#d4953f);color:#111;font-weight:700;border-radius:14px;padding:0 20px;min-height:50px;cursor:pointer;box-shadow:inset 0 -3px 0 #a8701f}
+.btn:focus-visible,.lang button:focus-visible,.x:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.preview{margin-top:10px;font-size:14px;color:var(--sky2);min-height:21px;font-weight:500}
+ul{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:40px minmax(0,1fr) auto 36px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.dot{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+.note{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:13px;color:var(--mute)}
+.amt{font-weight:700;white-space:nowrap;text-align:right}
+.x{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;width:36px;height:36px;border-radius:10px}
+.x:hover{background:var(--bg)}
+.empty{color:var(--mute);padding:16px 0}
+.cats li{margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.row span:last-child{white-space:nowrap;font-weight:700}
+.track{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:5px}
+.track b{display:block;height:100%;border-radius:6px}
+.goal{padding:12px 0;border-top:1px solid var(--line)}
+.goal:first-child{border-top:0;padding-top:0}
+.goal .track b{background:var(--sky)}
+.gact{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.gact button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 12px;cursor:pointer;min-height:38px;font-size:14px}
+.tip{background:linear-gradient(150deg,#fff3c4,#ffe27a);color:#3b2e00}
+:root[data-theme=dark] .tip{background:linear-gradient(150deg,#3a3000,#5a4800);color:#fff1c2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tip{background:linear-gradient(150deg,#3a3000,#5a4800);color:#fff1c2}}
+.tip p{margin:0}
+.sample{font-size:13px;color:var(--mute);margin-top:12px}
+.sample button{background:none;border:0;color:var(--sky2);text-decoration:underline;cursor:pointer;padding:0;font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;font-size:15px;z-index:9}
+.toast button{background:none;border:0;color:var(--gold);font-weight:700;cursor:pointer}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+body.parent .c-only,body:not(.parent) .p-only{display:none}
+body:not(.parent) #editBudget{display:none}
+body.parent .top{background:radial-gradient(120% 90% at 85% 0%,#3a2a10 0%,#16110a 65%)}
+.pbanner{background:#2a2012;color:#f7d99a;border:1px solid #4a3818;border-radius:16px;padding:14px 16px;font-size:15px;position:relative;z-index:1}
+.reqs li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.reqs li:first-child{border-top:0}
+.reqs .why{font-weight:500}.reqs .meta{width:100%;margin-top:-6px}
+.st{font-size:13px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.st.wait{background:#fff1c2;color:#6b5200}.st.ok{background:#d4f5e6;color:#0b6b45}.st.no{background:#fde0e0;color:#9b2222}
+.acts{display:flex;gap:6px}
+.acts button{border:0;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;font-weight:700}
+.acts .yes{background:#16a36a;color:#fff}.acts .nope{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.priv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:6px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:14px;min-height:36px}
+.seg button.on{background:var(--panel);color:var(--sky2);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.msgs li{padding:10px 12px;background:var(--bg);border-radius:12px;margin-bottom:8px}
+.msgs li .meta{display:block}
+.hidden{color:var(--mute);padding:14px 0;font-size:15px}
+.tabs{grid-column:1/-1;display:flex;gap:6px;background:var(--panel);border-radius:16px;padding:5px;box-shadow:0 2px 0 var(--line),0 10px 30px -18px rgba(40,25,0,.35);position:relative;z-index:2}
+.tabs button{flex:1;border:0;background:none;border-radius:12px;min-height:46px;font-weight:700;cursor:pointer;color:var(--mute);display:flex;gap:8px;align-items:center;justify-content:center}
+.tabs button.on{background:linear-gradient(135deg,#f7cd72,#d4953f);color:#111}
+.spark{width:14px;height:14px;background:currentColor;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.aiview{grid-column:1/-1;display:none}
+body.ai .aiview{display:block}body.ai .col{display:none}
+.aihead{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.aihead img{width:52px;height:52px;border-radius:14px}
+.aihead h2{margin:0}.aihead p{margin:2px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:8px 14px;cursor:pointer;font-size:14px;min-height:40px;text-align:left}
+.chips button:hover{border-color:var(--sky)}
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;max-height:60vh;overflow-y:auto}
+.chat li{max-width:85%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;font-size:16px;line-height:1.5}
+.chat .u{align-self:flex-end;background:linear-gradient(135deg,#f7cd72,#d4953f);color:#111;border-bottom-right-radius:4px}
+.chat .a{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+.chat .a.err{color:var(--red)}
+.linkbtn{background:none;border:0;color:var(--sky2);text-decoration:underline;cursor:pointer;padding:10px 0 0;font-size:14px}
+.mic{border:2px solid var(--line);background:var(--bg);border-radius:14px;width:50px;min-height:50px;cursor:pointer;color:var(--ink);display:grid;place-items:center;flex:none}
+.mic[hidden]{display:none}.mic.rec{background:#d23c3c;border-color:#d23c3c;color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(210,60,60,.2)}}
+.scan{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;border:2px dashed var(--line);border-radius:14px;min-height:48px;cursor:pointer;font-weight:700;color:var(--sky2)}
+.scan:hover{border-color:var(--sky)}
+.rcpt{margin-top:12px;background:var(--bg);border-radius:14px;padding:14px}
+.rcpt h3{margin:0 0 6px;font-size:16px}
+.rcpt li{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.rcpt .acts{margin-top:10px;flex-wrap:wrap}
+.learnview{grid-column:1/-1;display:none}
+body.learn .learnview{display:block}body.learn .col{display:none}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
+.lcard{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:16px;text-align:left;cursor:pointer;min-height:110px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.lcard:hover{border-color:var(--sky)}
+.lcard b{font-size:17px}
+.lcard .st{align-self:flex-start}
+.lnum{font-size:13px;color:var(--mute)}
+.lesson p{font-size:17px;margin:0 0 12px;padding:14px 16px;background:var(--bg);border-radius:14px}
+.quiz{margin-top:18px}
+.quiz h3{font-size:17px;margin:0 0 10px}
+.quiz button{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer;min-height:50px;font-size:16px}
+.quiz button.right{border-color:#16a36a;background:#d4f5e6;color:#0b4b30}
+.quiz button.wrong{border-color:#d23c3c;background:#fde0e0;color:#6b1414}
+.fb{font-weight:700;margin-top:8px}
+.acct{border:0;background:rgba(243,233,223,.1);color:#f3e9df;border-radius:12px;width:46px;min-height:46px;cursor:pointer;display:grid;place-items:center}
+.gate{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 70% at 80% 0%,#2a2216,#0a0a0a 60%);color:#f3e9df;display:grid;place-items:center;padding:24px;overflow-y:auto}
+.gbox{width:100%;max-width:400px;text-align:center}
+.gbox img{width:96px;height:96px;border-radius:24px;margin-bottom:18px}
+.gbox h1{font-size:34px;line-height:1.1;margin:0 0 10px;letter-spacing:-.02em}
+.gbox p{color:#c9bcae;margin:0 0 22px}
+.gbox .btn{width:100%;margin-bottom:10px}
+.gbox input{width:100%;border:2px solid #3a332a;background:#15120e;color:#f3e9df;border-radius:14px;padding:12px 14px;font-size:18px;min-height:52px;margin-bottom:12px;text-align:center}
+.gbox input:focus{outline:none;border-color:#e3a548}
+.ghost{width:100%;border:1px solid #3a332a;background:none;color:#f3e9df;border-radius:14px;min-height:50px;cursor:pointer;font-weight:700;margin-bottom:10px}
+.gerr{color:#ff8a8a;min-height:22px;font-size:15px}
+.code{font-size:40px;font-weight:800;letter-spacing:.12em;color:#f2bd5e;margin:8px 0 14px}
+.menu{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:grid;place-items:end center}
+.menu .sheet{background:var(--panel);color:var(--ink);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:22px 20px 30px}
+.menu .sheet h3{margin:0 0 4px}.menu .sheet .meta{margin-bottom:16px}
+.menu .sheet button{width:100%;margin-bottom:8px}
+.menu .ghost{color:var(--ink);border-color:var(--line)}
+.menu .code{color:var(--sky2);text-align:center}
+@media(max-width:760px){.card,main{grid-template-columns:minmax(0,1fr)}.card{gap:18px}}
+@media(max-width:420px){form.add{flex-wrap:wrap}.btn{width:100%}form.add input{flex-basis:calc(100% - 58px)}.tabs button{font-size:14px;gap:5px;white-space:nowrap;padding:0 4px}}
+@media(prefers-reduced-motion:reduce){.meter b{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="logo"><img src="logo.png" alt="">Qalta</div>
+    <div class="tools">
+      <button class="acct" id="acctBtn" aria-label="Аккаунт"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6" fill="currentColor"/></svg></button>
+      <div class="lang" id="roleSw" hidden><button id="r-c" class="on" data-t="roleC">Я</button><button id="r-p" data-t="roleP">Родитель</button></div>
+      <div class="lang"><button id="l-ru" class="on">RU</button><button id="l-kz">KZ</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div>
+      <div class="label" data-t="left">Осталось на неделю</div>
+      <div class="big" id="left">0 ₸</div>
+      <div class="meter"><b id="meter"></b></div>
+      <div class="sub"><span id="spentTxt"></span><span id="budgetTxt"></span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="label" data-t="budget">Бюджет недели</span><strong id="budget">0 ₸</strong><button id="editBudget" data-t="change">изменить</button></div>
+      <div class="stat"><span class="label" data-t="saved">Отложено на цели</span><strong id="savedAll">0 ₸</strong></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <nav class="tabs" role="tablist">
+    <button id="tab-m" class="on" role="tab" data-t="tabMoney">Траты</button>
+    <button id="tab-ai" role="tab"><span class="spark"></span><span data-t="tabAi">AI-помощник</span></button>
+    <button id="tab-learn" role="tab" data-t="tabLearn">Уроки</button>
+  </nav>
+  <section class="box aiview" id="ai">
+    <div class="aihead"><img src="logo.png" alt=""><div><h2 data-t="aiTitle">AI-помощник Qalta</h2><p class="meta" data-t="aiSub">Видит твои траты, цели и бюджет. Спроси что угодно про деньги.</p></div></div>
+    <div class="chips" id="chips"></div>
+    <ul class="chat" id="chat"></ul>
+    <p class="meta" id="aiOff" hidden data-t="aiOff">AI работает, когда приложение открыто в Claude. Попробуй открыть ссылку там.</p>
+    <form class="add" id="aiForm">
+      <input id="aiInp" autocomplete="off" data-ph="aiPh" placeholder="Как накопить на AirPods быстрее?">
+      <button class="mic" type="button" data-for="aiInp" hidden aria-label="Голос"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+      <button class="btn" type="submit" data-t="send">Отправить</button>
+    </form>
+    <button class="linkbtn" id="aiClear" data-t="aiClear">Начать новый разговор</button>
+  </section>
+  <section class="box learnview" id="learn"></section>
+  <div class="col">
+    <div class="pbanner p-only" data-t="pBanner">Режим родителя: вы видите неделю ребёнка, одобряете запросы и задаёте бюджет.</div>
+    <section class="box p-only">
+      <h2 data-t="pReqTitle">Запросы на покупку</h2>
+      <ul class="reqs" id="pReqs"></ul>
+    </section>
+    <section class="box p-only">
+      <h2 data-t="pMsgTitle">Написать ребёнку</h2>
+      <form class="add" id="msgForm">
+        <input id="msgInp" autocomplete="off" data-ph="msgPh" placeholder="Молодец, что копишь!">
+        <button class="btn" type="submit" data-t="send">Отправить</button>
+      </form>
+    </section>
+    <section class="box c-only">
+      <h2 data-t="addTitle">Добавить трату</h2>
+      <form class="add" id="addForm">
+        <input id="inp" autocomplete="off" placeholder="шаурма 1500">
+        <button class="mic" type="button" data-for="inp" hidden aria-label="Голос"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+        <button class="btn" type="submit" data-t="add">Добавить</button>
+      </form>
+      <label class="scan"><input type="file" accept="image/*" id="rcptFile" hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 7h6M9 11h6M9 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-t="scan">Сканировать чек</span></label>
+      <div id="rcpt" class="rcpt" hidden></div>
+      <div class="preview" id="preview"></div>
+      <p class="hint" data-t="hint">Пиши как другу: «такси 2к», «кино 3500». Категорию приложение определит само.</p>
+    </section>
+    <section class="box c-only">
+      <h2 data-t="askTitle">Попросить у родителя</h2>
+      <form class="add" id="reqForm">
+        <input id="reqInp" autocomplete="off" data-ph="reqPh" placeholder="кроссовки 25000">
+        <button class="btn" type="submit" data-t="ask2">Попросить</button>
+      </form>
+      <ul class="reqs" id="cReqs"></ul>
+    </section>
+    <section class="box">
+      <h2 data-t="history">Траты за неделю</h2>
+      <div class="priv c-only"><span data-t="privLbl">Родитель видит:</span>
+        <div class="seg"><button id="pv-all" data-t="pvAll">все траты</button><button id="pv-cats" data-t="pvCats">только категории</button></div></div>
+      <ul class="list" id="list"></ul>
+      <div class="sample"><span data-t="sample">Сейчас показаны примерные данные.</span> <button id="reset" data-t="clear">Очистить всё</button></div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="box msgs c-only" id="msgBox"><h2 data-t="fromP">От родителя</h2><ul id="msgs"></ul></section>
+    <section class="box tip"><h2 data-t="tipTitle">Совет недели</h2><p id="tip"></p></section>
+    <section class="box"><h2 data-t="cats">На что уходят деньги</h2><ul class="cats" id="cats"></ul></section>
+    <section class="box">
+      <h2 data-t="goals">Мои цели</h2>
+      <div id="goals"></div>
+      <form class="add c-only" id="goalForm" style="margin-top:14px">
+        <input id="gInp" autocomplete="off" placeholder="AirPods 90000">
+        <button class="btn" type="submit">+</button>
+      </form>
+    </section>
+  </div>
+</main>
+<div class="gate" id="gate"><div class="gbox" id="gbox"><img src="logo.png" alt=""><h1>Qalta</h1><p>…</p></div></div>
+<div class="menu" id="menu" hidden><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="undo" data-t="undo">Вернуть</button></div>
+
+<script>
+{
+const T={
+ru:{left:'Осталось на неделю',budget:'Бюджет недели',change:'изменить',saved:'Отложено на цели',addTitle:'Добавить трату',add:'Добавить',
+hint:'Пиши как другу: «такси 2к», «кино 3500». Категорию приложение определит само.',history:'Траты за неделю',sample:'Сейчас показаны примерные данные.',
+clear:'Очистить всё',tipTitle:'Совет недели',cats:'На что уходят деньги',goals:'Мои цели',undo:'Вернуть',spent:'Потрачено',of:'из',
+empty:'Пока трат нет — добавь первую.',noGoals:'Добавь цель: название и сумму.',deleted:'Удалено',today:'сегодня',yesterday:'вчера',daysAgo:'дн. назад',
+noAmt:'Укажи сумму, например «кофе 900»',willAdd:'Будет добавлено:',ask:'Новый бюджет на неделю, ₸',save:'Сохранить',cancel:'Отмена',
+put:'Отложить',over:'Бюджет превышен на',
+tipNone:'Добавь несколько трат — и здесь появится совет на основе твоих расходов.',
+tipBig:(c,p,x,g)=>`На «${c}» ушло ${p}% всех трат за неделю. Если сократить эту категорию на четверть, сэкономишь ${x}${g?` — и быстрее накопишь на «${g}»`:''}.`,
+tipOk:(l)=>`Отличная неделя: расходы распределены ровно. Попробуй отложить ${l} на цель — так копить проще всего.`,
+cat:{food:'Еда',transport:'Транспорт',fun:'Развлечения',shop:'Покупки',study:'Учёба',phone:'Связь',other:'Другое'}},
+kz:{left:'Аптаға қалғаны',budget:'Апталық бюджет',change:'өзгерту',saved:'Мақсатқа жиналғаны',addTitle:'Шығын қосу',add:'Қосу',
+hint:'Досыңа жазғандай жаз: «такси 2к», «кино 3500». Санатты қосымша өзі анықтайды.',history:'Аптадағы шығындар',sample:'Қазір мысал деректер көрсетілген.',
+clear:'Бәрін тазалау',tipTitle:'Апта кеңесі',cats:'Ақша неге кетеді',goals:'Менің мақсаттарым',undo:'Қайтару',spent:'Жұмсалды',of:'/',
+empty:'Әзірге шығын жоқ — біріншісін қос.',noGoals:'Мақсат қос: атауы мен сомасы.',deleted:'Жойылды',today:'бүгін',yesterday:'кеше',daysAgo:'күн бұрын',
+noAmt:'Соманы жаз, мысалы «кофе 900»',willAdd:'Қосылады:',ask:'Аптаға жаңа бюджет, ₸',save:'Сақтау',cancel:'Болдырмау',
+put:'Салу',over:'Бюджеттен асып кетті:',
+tipNone:'Бірнеше шығын қос — сонда осында сенің шығындарыңа негізделген кеңес шығады.',
+tipBig:(c,p,x,g)=>`Аптадағы шығынның ${p}%-ы «${c}» санатына кетті. Оны төрттен біріне қысқартсаң, ${x} үнемдейсің${g?` — «${g}» мақсатына тезірек жетесің`:''}.`,
+tipOk:(l)=>`Тамаша апта: шығындар біркелкі бөлінген. ${l} соманы мақсатқа салып көр — жинаудың ең оңай жолы.`,
+cat:{food:'Тамақ',transport:'Көлік',fun:'Ойын-сауық',shop:'Сатып алу',study:'Оқу',phone:'Байланыс',other:'Басқа'}}};
+Object.assign(T.ru,{roleC:'Я',roleP:'Родитель',pBanner:'Режим родителя: вы видите неделю ребёнка, одобряете запросы и задаёте бюджет.',
+pReqTitle:'Запросы на покупку',pMsgTitle:'Написать ребёнку',msgPh:'Молодец, что копишь!',send:'Отправить',askTitle:'Попросить у родителя',
+reqPh:'кроссовки 25000',ask2:'Попросить',privLbl:'Родитель видит:',pvAll:'все траты',pvCats:'только категории',fromP:'От родителя',
+wait:'ждёт ответа',ok:'одобрено',no:'отклонено',approve:'Одобрить и выдать',reject:'Отклонить',noReq:'Запросов пока нет.',
+hiddenList:'Ребёнок открыл только категории — отдельные траты скрыты.',approvedNote:'одобрено, добавлено к бюджету',pRight:'Родитель',kidHistory:'Траты ребёнка за неделю',
+noMsg:'Сообщений пока нет.',putP:'Добавить',tabMoney:'Траты',tabAi:'AI-помощник',aiTitle:'AI-помощник Qalta',
+aiSub:'Видит твои траты, цели и бюджет. Спроси что угодно про деньги.',aiPh:'Как накопить на AirPods быстрее?',aiClear:'Начать новый разговор',
+aiOff:'AI-помощник подключается — скоро заработает в приложении.',aiErr:'Не получилось ответить. Попробуй ещё раз чуть позже.',
+aiSubP:'Видит траты ребёнка и подсказывает, как помочь ему с деньгами.',
+chipsC:['Проанализируй мою неделю','Где я трачу лишнее?','Как быстрее накопить на цель?','Составь бюджет на следующую неделю','Объясни, что такое депозит'],
+tabLearn:'Уроки',scan:'Сканировать чек',reading:'AI читает чек…',rcptTitle:'Нашёл в чеке:',addAll:'Добавить все',noRcpt:'Не получилось распознать чек. Попробуй сфотографировать ровнее и при хорошем свете.',noImg:'Распознавание чеков скоро заработает в приложении.',learnTitle:'Уроки финграмотности',learnSub:'Короткие уроки по 1 минуте и вопрос в конце.',done:'пройдено',todo:'новый',lessonN:'Урок',back:'← Все уроки',quizQ:'Проверь себя',right:'Верно! Урок пройден.',wrong:'Не совсем. Перечитай и попробуй ещё раз.',progress:(a,b)=>`Пройдено ${a} из ${b}`,
+chipsP:['Как дела у ребёнка с деньгами?','Сколько давать карманных?','Как научить его копить?','Одобрять ли запросы на покупки?']});
+Object.assign(T.kz,{roleC:'Мен',roleP:'Ата-ана',pBanner:'Ата-ана режимі: баланың аптасын көресіз, сұрауларды мақұлдайсыз және бюджет белгілейсіз.',
+pReqTitle:'Сатып алу сұраулары',pMsgTitle:'Балаға жазу',msgPh:'Жарайсың, жинап жүрсің!',send:'Жіберу',askTitle:'Ата-анадан сұрау',
+reqPh:'кроссовка 25000',ask2:'Сұрау',privLbl:'Ата-ана көреді:',pvAll:'барлық шығынды',pvCats:'тек санаттарды',fromP:'Ата-анадан',
+wait:'жауап күтуде',ok:'мақұлданды',no:'бас тартылды',approve:'Мақұлдап, беру',reject:'Бас тарту',noReq:'Әзірге сұрау жоқ.',
+hiddenList:'Бала тек санаттарды ашқан — жеке шығындар жасырылған.',approvedNote:'мақұлданды, бюджетке қосылды',pRight:'Ата-ана',kidHistory:'Баланың аптадағы шығындары',
+noMsg:'Әзірге хабар жоқ.',putP:'Қосу',tabMoney:'Шығындар',tabAi:'AI-көмекші',aiTitle:'Qalta AI-көмекшісі',
+aiSub:'Шығындарыңды, мақсаттарыңды және бюджетіңді көреді. Ақша туралы кез келген сұрақ қой.',aiPh:'AirPods-қа қалай тезірек жинаймын?',aiClear:'Жаңа сөйлесу бастау',
+aiOff:'AI-көмекші қосылып жатыр — жақында жұмыс істейді.',aiErr:'Жауап беру мүмкін болмады. Сәлден соң қайталап көр.',
+aiSubP:'Баланың шығындарын көреді және оған ақшамен қалай көмектесуге кеңес береді.',
+chipsC:['Аптамды талдап бер','Қай жерде артық жұмсаймын?','Мақсатқа қалай тезірек жинаймын?','Келесі аптаға бюджет құр','Депозит деген не?'],
+tabLearn:'Сабақтар',scan:'Чекті сканерлеу',reading:'AI чекті оқып жатыр…',rcptTitle:'Чектен табылғаны:',addAll:'Барлығын қосу',noRcpt:'Чекті тану мүмкін болмады. Түзу әрі жарықта суретке түсіріп көр.',noImg:'Чекті тану жақында қосымшада жұмыс істейді.',learnTitle:'Қаржылық сауаттылық сабақтары',learnSub:'1 минуттық қысқа сабақтар және соңында сұрақ.',done:'өтілді',todo:'жаңа',lessonN:'Сабақ',back:'← Барлық сабақтар',quizQ:'Өзіңді тексер',right:'Дұрыс! Сабақ өтілді.',wrong:'Толық емес. Қайта оқып, тағы байқап көр.',progress:(a,b)=>`${b} сабақтың ${a}-і өтілді`,
+chipsP:['Баланың ақша жағдайы қалай?','Қанша қалта ақша беру керек?','Оны жинауға қалай үйретемін?','Сатып алу сұрауларын мақұлдау керек пе?']});
+const COL={food:'#f08a24',transport:'#00a3c4',fun:'#8a5cf6',shop:'#e0457b',study:'#2f7de1',phone:'#14a38b',other:'#7b8a93'};
+const KEYS={food:['шаурм','еда','кофе','обед','бургер','пицц','кафе','донер','чай','сок','снек','чипс','перекус','магазин','продукт','тамақ','лаваш','самса','мороженое','вода'],
+transport:['такси','автобус','яндекс','проезд','онай','бензин','көлік','метро','самокат','индрайв'],
+fun:['кино','игр','steam','pubg','донат','клуб','концерт','ойын','боулинг','подписк','spotify','netflix'],
+shop:['одежд','кроссов','футболк','wildberries','kaspi','ozon','наушник','чехол','подарок','сыйлық','худи'],
+study:['книг','курс','тетрад','репетит','кітап','оқу','ручк','учеб','пробн',' ент'],
+phone:['связь','интернет','beeline','tele2','activ','kcell','баланс','тариф','байланыс']};
+const DAY=864e5;
+let lang='ru',S,last=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('ru-RU').replace(/,/g,' ')+' ₸';
+function sample(){const n=Date.now();return{budget:15000,sample:true,
+ ex:[{id:1,a:1500,c:'food',n:'шаурма',t:n-2e6},{id:2,a:2000,c:'transport',n:'такси до школы',t:n-DAY},{id:3,a:3500,c:'fun',n:'кино с друзьями',t:n-DAY*2},
+ {id:4,a:900,c:'food',n:'кофе',t:n-DAY*2.2},{id:5,a:1200,c:'food',n:'перекус после уроков',t:n-DAY*3},{id:6,a:2500,c:'phone',n:'баланс Kcell',t:n-DAY*4}],
+ goals:[{id:1,n:'AirPods',g:90000,s:32000},{id:2,n:'Курс по Python',g:25000,s:20000}],
+ req:[{id:1,n:'кроссовки для физры',a:25000,st:'wait',t:n-3e6},{id:2,n:'пробный ЕНТ',a:3000,st:'ok',t:n-DAY*2}],
+ msgs:[{t:n-DAY,txt:'Молодец, что откладываешь на AirPods! Так держать.'}],priv:'all'}}
+function load(){return{budget:15000,sample:false,ex:[],goals:[],req:[],msgs:[],priv:'all',done:[],catsWeek:{},spentWeek:0}}
+let role='c',tab='m',chat=[],busy=false,sampleFn=null,dict=null,micTarget=null,micBase='',lessonOpen=-1,rcptItems=null;
+const LES={ru:[
+{t:'Бюджет: как делить деньги',c:['Бюджет — это план: заранее решаешь, сколько и на что потратишь.','Простое правило: 50% — на нужное (еда, проезд), 30% — на хотелки (кино, игры), 20% — в накопления.','Получил деньги — сразу отложи 20%. Остальное можно тратить спокойно.'],q:'Карманные — 10 000 ₸. Сколько отложить по правилу 20%?',o:['5 000 ₸','2 000 ₸','500 ₸'],a:1},
+{t:'Инфляция',c:['Инфляция — это когда цены со временем растут.','То, что сегодня стоит 1000 ₸, через год может стоить дороже — и на ту же 1000 ₸ купишь меньше.','Поэтому деньги, которые просто лежат в копилке, понемногу теряют ценность.'],q:'Что инфляция делает с деньгами в копилке?',o:['Они становятся больше','Ничего не происходит','Они теряют ценность'],a:2},
+{t:'Депозит',c:['Депозит — это деньги, которые ты кладёшь в банк, а банк платит тебе за это процент.','Банк пользуется твоими деньгами и делится с тобой доходом.','В Казахстане вклады граждан гарантирует государственный Казахстанский фонд гарантирования депозитов.'],q:'Что такое депозит?',o:['Деньги в банке под процент','Долг перед банком','Налог'],a:0},
+{t:'Кредит',c:['Кредит — это деньги, взятые у банка в долг.','Вернуть придётся больше, чем взял: сверху добавляется вознаграждение. Реальную цену показывает ГЭСВ — годовая эффективная ставка вознаграждения.','Не бери кредит на то, без чего можно обойтись: со временем это обходится дорого.'],q:'Ты взял в кредит 100 000 ₸. Сколько придётся вернуть?',o:['Ровно 100 000 ₸','Больше 100 000 ₸','Меньше 100 000 ₸'],a:1},
+{t:'Мошенники',c:['Мошенники звонят «из банка» и просят код из SMS. Настоящий банк никогда не спрашивает код.','Проекты, которые обещают «30% в месяц без риска», почти всегда финансовые пирамиды.','Сомневаешься — положи трубку и сам позвони в банк по номеру на карте.'],q:'Звонят «из банка» и просят код из SMS. Что делать?',o:['Назвать код','Положить трубку и позвонить в банк самому','Перевести деньги на «безопасный счёт»'],a:1}],
+kz:[
+{t:'Бюджет: ақшаны қалай бөлу керек',c:['Бюджет — жоспар: неге қанша жұмсайтыныңды алдын ала шешесің.','Қарапайым ереже: 50% — қажеттіге (тамақ, жол), 30% — қалауыңа (кино, ойын), 20% — жинаққа.','Ақша қолыңа тиген бойда 20%-ын бөліп қой. Қалғанын еркін жұмса.'],q:'Қалта ақшаң — 10 000 ₸. 20% ережесі бойынша қанша жинау керек?',o:['5 000 ₸','2 000 ₸','500 ₸'],a:1},
+{t:'Инфляция',c:['Инфляция — бағаның уақыт өте келе өсуі.','Бүгін 1000 ₸ тұратын зат бір жылдан кейін қымбаттауы мүмкін — сол 1000 ₸-ға азырақ аласың.','Сондықтан жәй жәшікте жатқан ақшаның құны біртіндеп азаяды.'],q:'Инфляция жәшіктегі ақшаға не істейді?',o:['Ақша көбейеді','Ештеңе болмайды','Ақшаның құны азаяды'],a:2},
+{t:'Депозит',c:['Депозит — банкке салған ақшаң, ол үшін банк саған пайыз төлейді.','Банк сенің ақшаңды пайдаланып, табысымен бөліседі.','Қазақстанда азаматтардың салымдарына мемлекеттік Қазақстанның депозиттерге кепілдік беру қоры кепілдік береді.'],q:'Депозит деген не?',o:['Банктегі пайыз әкелетін ақша','Банк алдындағы қарыз','Салық'],a:0},
+{t:'Несие',c:['Несие — банктен қарызға алынған ақша.','Алғаныңнан көп қайтарасың: үстіне сыйақы қосылады. Нақты бағасын ЖТСМ — жылдық тиімді сыйақы мөлшерлемесі көрсетеді.','Онсыз да болатын затқа несие алма: уақыт өте ол қымбатқа түседі.'],q:'100 000 ₸ несие алдың. Қанша қайтаруың керек?',o:['Дәл 100 000 ₸','100 000 ₸-дан көп','100 000 ₸-дан аз'],a:1},
+{t:'Алаяқтар',c:['Алаяқтар «банктен» қоңырау шалып, SMS-тегі кодты сұрайды. Нағыз банк кодты ешқашан сұрамайды.','«Айына 30%, тәуекелсіз» деп уәде ететін жобалар — көбіне қаржы пирамидасы.','Күмәнің болса — тұтқаны қой да, картадағы нөмір арқылы банкке өзің хабарлас.'],q:'«Банктен» қоңырау шалып, SMS кодын сұрайды. Не істейсің?',o:['Кодты айтамын','Тұтқаны қойып, банкке өзім хабарласамын','Ақшаны «қауіпсіз шотқа» аударамын'],a:1}]};
+function drawLearn(){const L=T[lang],ls=LES[lang],done=S.done||[],el=$('learn');
+ const key=lessonOpen+lang;if(lessonOpen>=0&&el.dataset.k===key)return;el.dataset.k=lessonOpen>=0?key:'list';
+ if(lessonOpen<0){el.innerHTML=`<h2>${L.learnTitle}</h2><p class="meta">${L.learnSub} ${L.progress(done.length,ls.length)}</p>
+  <div class="meter" style="background:var(--bg);margin:8px 0 0"><b style="width:${done.length/ls.length*100}%"></b></div>
+  <div class="lgrid">${ls.map((l,i)=>`<button class="lcard" data-l="${i}"><span class="lnum">${L.lessonN} ${i+1}</span><b>${esc(l.t)}</b>
+  <span class="st ${done.includes(i)?'ok':'wait'}">${done.includes(i)?L.done:L.todo}</span></button>`).join('')}</div>`;return}
+ const l=ls[lessonOpen];
+ el.innerHTML=`<button class="linkbtn" data-back="1" style="padding:0 0 12px">${L.back}</button><div class="lesson"><span class="lnum">${L.lessonN} ${lessonOpen+1}</span>
+  <h2 style="font-size:24px;margin:4px 0 14px">${esc(l.t)}</h2>${l.c.map(c=>`<p>${esc(c)}</p>`).join('')}
+  <div class="quiz"><h3>${L.quizQ}: ${esc(l.q)}</h3>${l.o.map((o,i)=>`<button data-o="${i}">${esc(o)}</button>`).join('')}<div class="fb" id="fb"></div></div></div>`}
+function drawChat(){const ul=$('chat');ul.innerHTML='';
+ chat.forEach(m=>{const li=document.createElement('li');li.className=m.role==='user'?'u':'a'+(m.err?' err':'');li.textContent=m.content||'…';ul.appendChild(li)});
+ ul.scrollTop=ul.scrollHeight}
+function context(){const L=T[lang],w=week(),P=role==='p';
+ const spent=w.reduce((s,e)=>s+e.a,0);
+ return [`Ты — AI-помощник в приложении Qalta, финансовом помощнике для подростков в Казахстане. Валюта — тенге (₸).`,
+ P?`Сейчас с тобой говорит РОДИТЕЛЬ подростка. Помогай ему поддержать ребёнка в обращении с деньгами: без тотального контроля, с доверием и обучением.`
+  :`Сейчас с тобой говорит сам подросток. Общайся на «ты», дружелюбно, без нотаций и стыда.`,
+ `Отвечай на ${lang==='kz'?'казахском':'русском'} языке. Коротко: 3–7 предложений или короткий список строками с «- ». Без markdown-заголовков и звёздочек.`,
+ `Опирайся на данные ниже, называй конкретные суммы. Не советуй рискованные вложения, кредиты, ставки и криптовалюту. Если вопрос не про деньги и учёбу — мягко верни разговор к финансам.`,
+ `ДАННЫЕ (последние 7 дней):`,
+ `Бюджет недели: ${S.budget} ₸. Потрачено: ${spent} ₸. Осталось: ${S.budget-spent} ₸.`,
+ `Траты: ${w.map(e=>`${e.n} — ${e.a} ₸ (${T.ru.cat[e.c]}, ${Math.floor((Date.now()-e.t)/DAY)} дн. назад)`).join('; ')||'нет'}.`,
+ `Цели: ${S.goals.map(g=>`${g.n}: накоплено ${g.s} из ${g.g} ₸`).join('; ')||'нет'}.`,
+ `Запросы родителю: ${S.req.map(r=>`${r.n} ${r.a} ₸ — ${T.ru[r.st]}`).join('; ')||'нет'}.`,
+ `Сообщения от родителя: ${S.msgs.map(m=>m.txt).join(' | ')||'нет'}.`].join('\n')}
+async function ask(q){if(busy||!q.trim())return;
+ if(!sampleFn){$('aiOff').hidden=false;return}
+ busy=true;chat.push({role:'user',content:q});const ans={role:'assistant',content:''};chat.push(ans);drawChat();
+ const msgs=chat.slice(0,-1).filter(m=>!m.err).map(m=>({role:m.role,content:m.content}));
+ msgs[0]={role:'user',content:context()+'\n\nВОПРОС: '+msgs[0].content};
+ try{const r=await sampleFn(msgs,{cache:false,onText:({text})=>{ans.content=text;drawChat()}});ans.content=r.text}
+ catch(e){ans.content=e&&e.code==='not_granted'?T[lang].aiOff:T[lang].aiErr;ans.err=true}
+ busy=false;drawChat()}
+function save(){if(window.qaltaSave)window.qaltaSave(S,role)}
+function parse(txt){
+ txt=txt.replace(/полторы\s+тысячи/gi,'1500').replace(/(\d)\s*(тысяч[аиу]?|тыщ[иа]?|мың)/gi,'$1к').replace(/(^|\s)тысяч[аиу]?(?=\s|$)/gi,'$11к');
+ const m=txt.match(/(\d[\d\s]*(?:[.,]\d+)?)\s*(к|k|тыс|мың)?/i);
+ if(!m)return null;
+ let a=parseFloat(m[1].replace(/\s/g,'').replace(',','.'));if(m[2])a*=1000;if(!a||a<=0)return null;
+ let note=(txt.slice(0,m.index)+' '+txt.slice(m.index+m[0].length)).replace(/₸|тг|тенге|теңге/gi,'').replace(/\s+/g,' ').trim()||'—';
+ const low=txt.toLowerCase();let c='other';
+ for(const k in KEYS)if(KEYS[k].some(w=>low.includes(w))){c=k;break}
+ return{a,c,n:note}}
+const week=()=>S.ex.filter(e=>Date.now()-e.t<DAY*7).sort((x,y)=>y.t-x.t);
+function ago(t){const d=Math.floor((Date.now()-t)/DAY);const L=T[lang];return d<1?L.today:d<2?L.yesterday:d+' '+L.daysAgo}
+function render(){
+ const L=T[lang];document.documentElement.lang=lang==='kz'?'kk':'ru';
+ document.querySelectorAll('[data-t]').forEach(el=>{const v=L[el.dataset.t];if(typeof v==='string')el.textContent=v});
+ document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=L[el.dataset.ph]);
+ $('l-ru').classList.toggle('on',lang==='ru');$('l-kz').classList.toggle('on',lang==='kz');
+ const P=role==='p';document.body.classList.toggle('parent',P);
+ $('r-c').classList.toggle('on',!P);$('r-p').classList.toggle('on',P);
+ $('pv-all').classList.toggle('on',S.priv==='all');$('pv-cats').classList.toggle('on',S.priv==='cats');
+ if(P)document.querySelector('[data-t=history]').textContent=L.kidHistory;
+ if(P)document.querySelector('[data-t=aiSub]').textContent=L.aiSubP;
+ document.body.classList.toggle('ai',tab==='ai');document.body.classList.toggle('learn',tab==='learn');
+ $('tab-m').classList.toggle('on',tab==='m');$('tab-ai').classList.toggle('on',tab==='ai');$('tab-learn').classList.toggle('on',tab==='learn');
+ drawLearn();drawRcpt();
+ $('chips').innerHTML=(P?L.chipsP:L.chipsC).map(c=>`<button type="button">${esc(c)}</button>`).join('');
+ drawChat();
+ const rq=[...S.req].sort((a,b)=>(a.st==='wait'?0:1)-(b.st==='wait'?0:1)||b.t-a.t);
+ const rqHTML=r=>`<li><span class="why">${esc(r.n)} · ${fmt(r.a)}</span>${P&&r.st==='wait'
+  ?`<span class="acts"><button class="yes" data-ok="${r.id}">${L.approve}</button><button class="nope" data-no="${r.id}">${L.reject}</button></span>`
+  :`<span class="st ${r.st}">${L[r.st]}</span>`}<span class="meta">${ago(r.t)}</span></li>`;
+ $('pReqs').innerHTML=$('cReqs').innerHTML=rq.length?rq.map(rqHTML).join(''):`<li class="empty">${L.noReq}</li>`;
+ $('msgs').innerHTML=S.msgs.length?[...S.msgs].reverse().slice(0,3).map(m=>`<li>${esc(m.txt)}<span class="meta">${L.pRight} · ${ago(m.t)}</span></li>`).join(''):`<li class="empty">${L.noMsg}</li>`;
+ const hid=P&&S.priv==='cats';const w=hid?[]:week(),spent=hid?(S.spentWeek||0):w.reduce((s,e)=>s+e.a,0),left=S.budget-spent;
+ $('left').textContent=fmt(Math.max(left,0));
+ $('meter').style.width=Math.min(100,spent/S.budget*100)+'%';
+ $('spentTxt').textContent=`${L.spent} ${fmt(spent)} ${L.of} ${fmt(S.budget)}`;
+ $('budgetTxt').textContent=left<0?`${L.over} ${fmt(-left)}`:'';
+ $('budget').textContent=fmt(S.budget);
+ $('savedAll').textContent=fmt(S.goals.reduce((s,g)=>s+g.s,0));
+ $('list').innerHTML=P&&S.priv==='cats'?`<li class="hidden">${L.hiddenList}</li>`:w.length?w.map(e=>`<li><span class="dot" style="background:${COL[e.c]}">${esc(L.cat[e.c][0])}</span>
+  <span><div class="note">${esc(e.n)}</div><div class="meta">${esc(L.cat[e.c])} · ${ago(e.t)}</div></span>
+  <span class="amt">−${fmt(e.a)}</span>${P?'<span></span>':`<button class="x" data-del="${e.id}" aria-label="×">×</button>`}</li>`).join(''):`<li class="empty">${L.empty}</li>`;
+ $('list').parentElement.querySelector('.sample').style.display=S.sample?'':'none';
+ const by=hid?{...(S.catsWeek||{})}:{};w.forEach(e=>by[e.c]=(by[e.c]||0)+e.a);
+ const ord=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+ $('cats').innerHTML=ord.length?ord.map(([c,v])=>`<li><div class="row"><span>${esc(L.cat[c])}</span><span>${fmt(v)}</span></div>
+  <div class="track"><b style="width:${v/spent*100}%;background:${COL[c]}"></b></div></li>`).join(''):`<li class="empty">${L.empty}</li>`;
+ $('goals').innerHTML=S.goals.length?S.goals.map(g=>{const p=Math.min(100,g.s/g.g*100);return`<div class="goal">
+  <div class="row"><span>${esc(g.n)}</span><span>${fmt(g.s)} / ${fmt(g.g)}</span></div>
+  <div class="track"><b style="width:${p}%"></b></div>
+  <div class="gact">${[1000,5000].map(v=>`<button data-put="${g.id}" data-v="${v}">${P?L.putP:L.put} +${fmt(v)}</button>`).join('')}${P?'':`<button data-dg="${g.id}" aria-label="×">×</button>`}</div></div>`}).join(''):`<p class="empty">${L.noGoals}</p>`;
+ const g0=S.goals.find(g=>g.s<g.g);
+ if(!ord.length)$('tip').textContent=L.tipNone;
+ else if(ord[0][1]/spent>0.35)$('tip').textContent=L.tipBig(L.cat[ord[0][0]],Math.round(ord[0][1]/spent*100),fmt(ord[0][1]/4),g0&&g0.n);
+ else $('tip').textContent=L.tipOk(fmt(Math.max(1000,Math.round(Math.max(left,0)*0.2/500)*500)));
+}
+function edit(){if(S.sample){S.sample=false}save();render()}
+function toast(msg){$('toastTxt').textContent=msg;$('toast').style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>{$('toast').style.display='none';last=null},5000)}
+$('inp').addEventListener('input',()=>{const p=parse($('inp').value),L=T[lang];
+ $('preview').textContent=$('inp').value.trim()?(p?`${L.willAdd} ${p.n} · ${L.cat[p.c]} · ${fmt(p.a)}`:L.noAmt):''});
+$('addForm').addEventListener('submit',e=>{e.preventDefault();const p=parse($('inp').value);
+ if(!p){$('preview').textContent=T[lang].noAmt;return}
+ S.ex.push({id:Date.now(),...p,t:Date.now()});$('inp').value='';$('preview').textContent='';edit()});
+$('list').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;
+ const i=S.ex.findIndex(x=>String(x.id)===id);last={type:'ex',item:S.ex[i]};S.ex.splice(i,1);edit();toast(T[lang].deleted)});
+$('undo').addEventListener('click',()=>{if(last){(last.type==='ex'?S.ex:S.goals).push(last.item);last=null;edit()}$('toast').style.display='none'});
+$('goals').addEventListener('click',e=>{const d=e.target.dataset;
+ if(d.put){const g=S.goals.find(x=>String(x.id)===d.put);g.s=Math.min(g.g,g.s+ +d.v);edit()}
+ if(d.dg){const i=S.goals.findIndex(x=>String(x.id)===d.dg);last={type:'g',item:S.goals[i]};S.goals.splice(i,1);edit();toast(T[lang].deleted)}});
+$('goalForm').addEventListener('submit',e=>{e.preventDefault();const p=parse($('gInp').value);if(!p)return;
+ S.goals.push({id:Date.now(),n:p.n,g:p.a,s:0});$('gInp').value='';edit()});
+$('editBudget').addEventListener('click',()=>{const b=$('editBudget');if(b.dataset.open)return;b.dataset.open=1;
+ const box=document.createElement('form');box.className='add';box.style.marginTop='8px';
+ box.innerHTML=`<input type="number" inputmode="numeric" value="${S.budget}" aria-label="${esc(T[lang].ask)}" style="color:#0b2a38;background:#fff;border:0;min-height:44px"><button class="btn" style="min-height:44px">${esc(T[lang].save)}</button>`;
+ b.after(box);box.querySelector('input').focus();
+ box.addEventListener('submit',ev=>{ev.preventDefault();const v=+box.querySelector('input').value;if(v>0)S.budget=v;box.remove();delete b.dataset.open;edit()})});
+$('reset').addEventListener('click',()=>{S={budget:S.budget,sample:false,ex:[],goals:[],req:[],msgs:[],priv:S.priv};save();render()});
+$('tab-m').addEventListener('click',()=>{tab='m';render()});
+$('tab-ai').addEventListener('click',()=>{tab='ai';render()});
+$('tab-learn').addEventListener('click',()=>{tab='learn';lessonOpen=-1;render()});
+$('learn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.l!==undefined){lessonOpen=+d.l;drawLearn();$('learn').scrollIntoView({block:'start'});return}
+ if(d.back){lessonOpen=-1;drawLearn();return}
+ if(d.o!==undefined){const l=LES[lang][lessonOpen],ok=+d.o===l.a;b.classList.add(ok?'right':'wrong');
+  $('fb').textContent=ok?T[lang].right:T[lang].wrong;
+  if(ok){S.done=S.done||[];if(!S.done.includes(lessonOpen))S.done.push(lessonOpen);save()}}});
+function drawRcpt(){const el=$('rcpt'),L=T[lang];if(rcptItems===null){el.hidden=true;return}el.hidden=false;
+ if(rcptItems==='load'){el.innerHTML=`<p class="meta" style="margin:0">${L.reading}</p>`;return}
+ if(typeof rcptItems==='string'){el.innerHTML=`<p class="meta" style="margin:0">${esc(rcptItems)}</p>`;return}
+ const tot=rcptItems.reduce((s,i)=>s+i.a,0);
+ el.innerHTML=`<h3>${L.rcptTitle}</h3><ul>${rcptItems.map((it,i)=>`<li><span><div class="note">${esc(it.n)}</div><div class="meta">${esc(L.cat[it.c])}</div></span><span class="amt">${fmt(it.a)}</span><button class="x" data-ri="${i}" aria-label="×">×</button></li>`).join('')}</ul>
+ <div class="acts"><button class="yes" data-addall="1">${L.addAll} · ${fmt(tot)}</button><button class="nope" data-cancel="1">${L.cancel}</button></div>`}
+$('rcpt').addEventListener('click',e=>{const d=e.target.dataset;if(!Array.isArray(rcptItems)){if(d.cancel)rcptItems=null;drawRcpt();return}
+ if(d.ri!==undefined){rcptItems.splice(+d.ri,1);if(!rcptItems.length)rcptItems=null;drawRcpt()}
+ if(d.cancel){rcptItems=null;drawRcpt()}
+ if(d.addall){const t=Date.now();rcptItems.forEach((it,i)=>S.ex.push({id:t+i,a:it.a,c:it.c,n:it.n,t}));rcptItems=null;edit()}});
+$('rcptFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!sampleFn){rcptItems=T[lang].noImg;drawRcpt();return}
+ rcptItems='load';drawRcpt();
+ const prompt=`На фото кассовый чек (скорее всего из Казахстана). Верни ТОЛЬКО JSON без пояснений в формате {"items":[{"name":"короткое название на ${lang==='kz'?'казахском':'русском'}","amount":число в тенге,"cat":"food|transport|fun|shop|study|phone|other"}]}. Если позиций больше 8 — объедини мелкие одной категории. Если на фото не чек — верни {"items":[]}.`;
+ try{let r;
+  if(sampleFn.json)r=await sampleFn.json(prompt,{images:[f]});
+  else{const t=(await sampleFn(prompt,{images:[f]})).text;r=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+  const items=((r&&r.items)||[]).map(x=>({n:String(x.name||'—').slice(0,60),a:Math.round(+x.amount),c:COL[x.cat]?x.cat:'other'})).filter(x=>x.a>0);
+  rcptItems=items.length?items:T[lang].noRcpt}
+ catch(err){rcptItems=err&&err.code==='not_granted'?T[lang].noImg:T[lang].noRcpt}
+ drawRcpt()});
+document.querySelectorAll('.mic').forEach(b=>b.addEventListener('click',()=>{if(!dict)return;
+ if(b.classList.contains('rec')){dict.stop().catch(()=>{});return}
+ micTarget=$(b.dataset.for);micBase=micTarget.value?micTarget.value+' ':'';
+ dict.start().catch(()=>{document.querySelectorAll('.mic').forEach(m=>m.classList.remove('rec'))});
+ document.querySelectorAll('.mic').forEach(m=>m.classList.toggle('rec',m===b))}));
+if(window.claude&&claude.use)claude.use('dictation').then(d=>{if(!d)return;dict=d;
+ document.querySelectorAll('.mic').forEach(m=>m.hidden=false);
+ d.onPartial(({text})=>{if(micTarget){micTarget.value=micBase+text;micTarget.dispatchEvent(new Event('input'))}});
+ d.onFinal(({text})=>{if(micTarget){micBase+=text+' ';micTarget.value=micBase.trim();micTarget.dispatchEvent(new Event('input'))}});
+ d.onState(({state})=>{if(state!=='listening')document.querySelectorAll('.mic').forEach(m=>m.classList.remove('rec'))})}).catch(()=>{});
+$('chips').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')ask(e.target.textContent)});
+$('aiForm').addEventListener('submit',e=>{e.preventDefault();const v=$('aiInp').value;$('aiInp').value='';ask(v)});
+$('aiClear').addEventListener('click',()=>{chat=[];drawChat()});
+if(window.claude&&claude.use)claude.use('sample').then(f=>{sampleFn=f;$('aiOff').hidden=!!f}).catch(()=>{$('aiOff').hidden=false});
+else setTimeout(()=>{$('aiOff').hidden=false},0);
+$('r-c').addEventListener('click',()=>{role='c';chat=[];render()});
+$('r-p').addEventListener('click',()=>{role='p';chat=[];render()});
+$('pv-all').addEventListener('click',()=>{S.priv='all';edit()});
+$('pv-cats').addEventListener('click',()=>{S.priv='cats';edit()});
+$('reqForm').addEventListener('submit',e=>{e.preventDefault();const p=parse($('reqInp').value);if(!p)return;
+ S.req.push({id:Date.now(),n:p.n,a:p.a,st:'wait',t:Date.now()});$('reqInp').value='';edit()});
+$('pReqs').addEventListener('click',e=>{const d=e.target.dataset,id=d.ok||d.no;if(!id)return;
+ const r=S.req.find(x=>String(x.id)===id);r.st=d.ok?'ok':'no';if(d.ok)S.budget+=r.a;edit()});
+$('msgForm').addEventListener('submit',e=>{e.preventDefault();const v=$('msgInp').value.trim();if(!v)return;
+ S.msgs.push({t:Date.now(),txt:v});$('msgInp').value='';edit()});
+$('l-ru').addEventListener('click',()=>{lang='ru';render()});
+$('l-kz').addEventListener('click',()=>{lang='kz';render()});
+S=load();render();
+window.Qalta={set(s,r){S=Object.assign(load(),s);role=r;render()},get:()=>S,lang:()=>lang};
+}
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
