@@ -7,9 +7,9 @@
 <meta name="description" content="K.A.I Studio — AI-видео и визуализации для бизнеса. Рекламный ролик под ключ — 20 000 ₸.">
 <meta property="og:title" content="K.A.I Studio — AI-видео и визуализации">
 <meta property="og:description" content="Показываем, каким станет ваш объект, ещё до стройки. Рекламный AI-ролик — 20 000 ₸.">
-<meta property="og:image" content="https://kai-studio.higgsfield.app/assets/brand/kai-og.png">
+<meta property="og:image" content="img/og.jpg">
 <meta name="theme-color" content="#07070a">
-<link rel="icon" href="https://kai-studio.higgsfield.app/assets/brand/favicon.png">
+<link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
@@ -80,7 +80,7 @@ nav ul a:hover{color:var(--ink)}
 .hero{min-height:100svh;display:flex;align-items:flex-end;padding:0 0 80px;overflow:hidden}
 .hero-bg{position:absolute;inset:0;z-index:-1}
 .hero-bg img,.ba img,.mode .pic img,.work .art img,.cta .ava{filter:grayscale(1) contrast(1.05)}
-.hero-bg img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.55)}
+.hero-bg img,.hero-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.5)}
 @keyframes kb{to{transform:scale(1.02) translate(-1.5%,-1%)}}
 .hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 70% 20%,transparent,rgba(7,7,10,.6) 60%),linear-gradient(to top,var(--bg) 4%,rgba(7,7,10,.2) 55%,rgba(7,7,10,.65))}
 .orb{display:none}
@@ -138,7 +138,7 @@ nav ul a:hover{color:var(--ink)}
 @media(max-width:760px){.vs{grid-template-columns:1fr}}
 
 /* before after */
-.ba{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;user-select:none;cursor:ew-resize;background:var(--card);touch-action:pan-y}
+.ba{position:relative;aspect-ratio:4/5;max-width:620px;margin-inline:auto;border-radius:var(--r);overflow:hidden;user-select:none;cursor:ew-resize;background:var(--card);touch-action:pan-y}
 .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none}
 .ba .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:800 clamp(28px,5vw,64px) Unbounded;letter-spacing:-.02em}
 .ba .ph.after{background:radial-gradient(60% 60% at 60% 40%,#3a3a3a,#0d0d0d);color:#fff}
@@ -154,14 +154,16 @@ nav ul a:hover{color:var(--ink)}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
 .filters button{background:none;border:1px solid var(--line);color:var(--mute);padding:10px 18px;border-radius:999px;font:500 14px Manrope;cursor:pointer;transition:.3s}
 .filters button.on,.filters button:hover{color:var(--bg);background:var(--ink);border-color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.grid .work:first-child{grid-column:span 2;aspect-ratio:auto}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 @media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.grid .work:first-child{grid-column:auto;aspect-ratio:4/5}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.grid .work.wide{aspect-ratio:16/10}}
 .work{position:relative;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;cursor:pointer;background:var(--card);border:1px solid var(--line)}
 .work.gone{display:none}
 .work .art{position:absolute;inset:0;transition:transform 1s var(--ease)}
-.work .art img{width:100%;height:100%;object-fit:cover}
+.work .art video{width:100%;height:100%;object-fit:cover;display:block}
+.grid .work.wide{grid-column:1/-1;aspect-ratio:16/8}
+.work .st a{text-decoration:underline;text-underline-offset:3px}
+.work .st a:hover{color:var(--ink)}
 .work .art.g1{background:radial-gradient(circle at 30% 20%,#3a3a3a,transparent 60%),#111}
 .work .art.g2{background:radial-gradient(circle at 75% 25%,#4a4a4a,transparent 55%),#0e0e0e}
 .work .art.g3{background:radial-gradient(circle at 25% 80%,#333,transparent 55%),#0b0b0b}
@@ -172,7 +174,10 @@ nav ul a:hover{color:var(--ink)}
 .work::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(7,7,10,.95) 8%,rgba(7,7,10,.1) 55%,transparent);z-index:1}
 .work .info{position:absolute;left:0;right:0;bottom:0;padding:26px;z-index:2}
 .work .cat{font:600 11px Unbounded;letter-spacing:.14em;color:var(--acc2);text-transform:uppercase}
-.work h3{font-size:21px;margin:10px 0 8px;line-height:1.2}
+.work h3{font-size:17px;margin:8px 0 6px;line-height:1.25}
+.work .info{padding:20px!important}
+.work .st{font-size:12.5px!important;gap:12px!important}
+.work::after{background:linear-gradient(to top,rgba(5,5,5,.96) 4%,rgba(5,5,5,.35) 32%,transparent 50%)!important}
 .work .st{color:var(--mute);font-size:14px;display:flex;gap:16px}
 .work .play{color:#fff;position:absolute;top:22px;right:22px;z-index:2;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);display:grid;place-items:center;transition:.4s var(--ease)}
 .work .play svg{width:18px;margin-left:3px}
@@ -183,9 +188,9 @@ nav ul a:hover{color:var(--ink)}
 /* modal */
 .modal{position:fixed;inset:0;z-index:180;display:grid;place-items:center;background:rgba(4,4,6,.86);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .4s}
 .modal.open{opacity:1;pointer-events:auto}
-.modal .box{width:min(440px,100% - 32px);height:min(780px,88svh);border-radius:18px;overflow:hidden;background:#fff;transform:scale(.92) translateY(30px);transition:transform .5s var(--ease)}
+.modal .box{max-width:calc(100% - 32px);max-height:86svh;border-radius:18px;overflow:hidden;background:#000;display:flex;transform:scale(.92) translateY(30px);transition:transform .5s var(--ease)}
 .modal.open .box{transform:none}
-.modal iframe{width:100%;height:100%;border:0}
+.modal video{display:block;max-width:calc(100vw - 32px);max-height:86svh;width:auto;height:auto}
 .modal .x{position:absolute;top:18px;right:18px;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
 
 /* services */
@@ -289,7 +294,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 </div></nav>
 
 <header class="hero" id="top">
-  <div class="hero-bg"><img src="https://kai-studio.higgsfield.app/assets/world/scene-01-poster.png" alt="" onerror="this.remove()"></div>
+  <div class="hero-bg"><video src="video/DZOi65gojWn.mp4" poster="video/DZOi65gojWn.jpg" autoplay muted loop playsinline preload="auto"></video></div>
   <div class="orb a"></div><div class="orb b"></div>
   <div class="wrap">
     <div class="tag fade">Kerim AI Studio · Казахстан</div>
@@ -309,8 +314,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 </header>
 
 <div class="marquee"><div class="track">
-  <span>AI-визуализация</span><span>Рекламные ролики</span><span>Недвижимость</span><span>Fashion</span><span>Рум-туры</span><span>Masterplan</span>
-  <span>AI-визуализация</span><span>Рекламные ролики</span><span>Недвижимость</span><span>Fashion</span><span>Рум-туры</span><span>Masterplan</span>
+  <span>AI-визуализация</span><span>Рекламные ролики</span><span>Недвижимость</span><span>Бренды</span><span>Рум-туры</span><span>Masterplan</span>
+  <span>AI-визуализация</span><span>Рекламные ролики</span><span>Недвижимость</span><span>Бренды</span><span>Рум-туры</span><span>Masterplan</span>
 </div></div>
 
 <section class="manifesto">
@@ -338,9 +343,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     </div>
     <div class="ba rv" id="ba">
       <div class="ph after">AI-визуализация</div>
-      <img src="img/after-plot.jpg" alt="После — AI-визуализация участка" onerror="this.onerror=()=>this.remove();this.src='https://kai-studio.higgsfield.app/assets/brand/after-plot.jpg'">
+      <img src="img/after-plot.jpg" alt="После — AI-визуализация участка">
       <div class="ph before">Пустой участок</div>
-      <img class="before" src="img/before-plot.png" alt="До — исходная съёмка участка" onerror="this.onerror=()=>this.remove();this.src='https://kai-studio.higgsfield.app/assets/brand/before-plot.png'">
+      <img class="before" src="img/before-plot.jpg" alt="До — исходная съёмка участка">
       <span class="lbl l">ДО</span><span class="lbl r">ПОСЛЕ</span>
       <div class="handle"><i>↔</i></div>
     </div>
@@ -351,14 +356,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <div class="wrap">
     <div class="head">
       <div><div class="tag rv">03 / Портфолио</div><h2 class="rv d1">Работы</h2></div>
-      <p class="rv d2">Реальные проекты для клиентов. Нажмите на карточку, чтобы посмотреть ролик.</p>
+      <p class="rv d2">Реальные проекты для клиентов. Ролики играют прямо здесь — нажмите, чтобы смотреть со звуком.</p>
     </div>
     <div class="filters rv">
       <button class="on" data-f="all">Все</button>
       <button data-f="re">Недвижимость</button>
       <button data-f="brand">Бренды</button>
-      <button data-f="fashion">Fashion</button>
-      <button data-f="art">Арт</button>
     </div>
     <div class="grid" id="grid"></div>
     <div class="more rv"><a class="btn btn-ghost" href="https://www.instagram.com/ke.a.i_studio/" target="_blank" rel="noopener">Все работы в Instagram ↗</a></div>
@@ -375,7 +378,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       <div class="s rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6"/></svg></div><div class="n">01</div><h3>AI-визуализация участков</h3><p>Будущие дома, базы отдыха, коттеджные посёлки, коммерческие объекты и инфраструктура — ещё до строительства.</p></div>
       <div class="s rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg></div><div class="n">02</div><h3>Рекламные видео</h3><p>Короткие динамичные ролики для Reels, TikTok и презентаций. Цепляют с первой секунды.</p></div>
       <div class="s rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4"/></svg></div><div class="n">03</div><h3>Интеграция в ваше видео</h3><p>Берём готовую съёмку объекта и аккуратно встраиваем в неё AI-визуализацию.</p></div>
-      <div class="s rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></svg></div><div class="n">04</div><h3>AI-контент для бизнеса</h3><p>Визуалы, концепты и рекламные сцены под конкретный продукт или бренд: одежда, еда, интерьеры, архитектура.</p></div>
+      <div class="s rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></svg></div><div class="n">04</div><h3>AI-контент для бизнеса</h3><p>Визуалы, концепты и рекламные сцены под конкретный продукт или бренд: реклама, презентации, соцсети.</p></div>
     </div>
   </div>
 </section>
@@ -387,9 +390,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       <p class="rv d2">Выбираем формат под ваши исходники и задачу.</p>
     </div>
     <div class="modes">
-      <div class="mode rv"><div class="pic"><img src="https://kai-studio.higgsfield.app/assets/plates/masterplan.jpg" alt="AI masterplan"><div class="flow"><span>3 видео</span><span>переходы</span><span class="a">ролик</span></div></div>
+      <div class="mode rv"><div class="pic"><img src="img/masterplan.jpg" alt="AI masterplan"><div class="flow"><span>3 видео</span><span>переходы</span><span class="a">ролик</span></div></div>
         <div class="tx"><h3>Создаём с нуля</h3><p>Нет готового видео? Создаём визуализацию полностью с нуля и собираем её из трёх коротких динамичных видео с эффектным проявлением объекта.</p></div></div>
-      <div class="mode rv d1"><div class="pic"><img src="https://kai-studio.higgsfield.app/assets/brand/after-plot.jpg" alt="Интеграция в видео"><div class="flow"><span>ваше видео до 15 сек</span><span>AI</span><span class="a">готовый ролик</span></div></div>
+      <div class="mode rv d1"><div class="pic"><img src="img/after-plot.jpg" alt="Интеграция в видео" style="object-position:center 30%"><div class="flow"><span>ваше видео до 15 сек</span><span>AI</span><span class="a">готовый ролик</span></div></div>
         <div class="tx"><h3>Работаем с вашим видео</h3><p>Есть качественное видео объекта или участка? Берём его за основу и встраиваем созданную нами AI-визуализацию.</p></div></div>
     </div>
   </div>
@@ -447,7 +450,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="faq">
       <div class="q rv"><button>Что нужно от меня, чтобы начать?<span>+</span></button><div class="a"><div><p>Фото или видео объекта, эскизный проект, план или просто референсы того, что хотите увидеть. Даже если есть только пустой участок — этого достаточно.</p></div></div></div>
       <div class="q rv"><button>У меня есть эскизный проект. Его нужно переделывать?<span>+</span></button><div class="a"><div><p>Нет. Присылайте эскиз, план или PDF как есть — мы используем ваши материалы как основу и превращаем их в реалистичную картинку и ролик.</p></div></div></div>
-      <div class="q rv"><button>Работаете только с недвижимостью?<span>+</span></button><div class="a"><div><p>Нет. Делаем рекламу для брендов одежды, кафе, магазинов и любого бизнеса — посмотрите работы для Oki и Yaraznaya Shop в портфолио.</p></div></div></div>
+      <div class="q rv"><button>Работаете только с недвижимостью?<span>+</span></button><div class="a"><div><p>Нет. Делаем рекламу для брендов одежды, кафе, магазинов и любого бизнеса — посмотрите работу для Oki в портфолио.</p></div></div></div>
       <div class="q rv"><button>Сколько стоит ролик?<span>+</span></button><div class="a"><div><p>20 000 ₸ за один рекламный ролик под ключ. Если нужно несколько роликов или сложный проект — обсудим индивидуально.</p></div></div></div>
       <div class="q rv"><button>Где можно использовать видео?<span>+</span></button><div class="a"><div><p>Reels, TikTok, YouTube Shorts, таргетированная реклама, презентации для инвесторов и покупателей, сайт и объявления о продаже.</p></div></div></div>
     </div>
@@ -457,7 +460,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <section class="cta">
   <div class="orb a"></div><div class="orb b"></div>
   <div class="wrap">
-    <img class="ava rv" src="https://kai-studio.higgsfield.app/assets/brand/kai-avatar.jpg" alt="K.A.I Studio" onerror="this.remove()">
+    <img class="ava rv" src="img/ava.jpg" alt="K.A.I Studio" onerror="this.remove()">
     <h2 class="rv">Есть идея?<br><span class="grad">Покажем её.</span></h2>
     <p class="rv d1">Отправьте фото, видео или эскиз — расскажем, что можно сделать и какой формат подойдёт.</p>
     <div class="row rv d2">
@@ -471,29 +474,30 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <a class="wa-float" id="waf" href="https://wa.me/77017702663" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg></a>
 
-<div class="modal" id="modal"><button class="x" aria-label="Закрыть">✕</button><div class="box"><iframe id="mframe" title="Работа" allow="autoplay; encrypted-media" allowfullscreen></iframe></div></div>
+<div class="modal" id="modal"><button class="x" aria-label="Закрыть">✕</button><div class="box"><video id="mvid" controls playsinline></video></div></div>
 
 <script>
 const WORKS=[
-  {id:"DeCtYL7sIvv",cat:"re",label:"Архитектура",title:"Рекламный ролик для BTS Architects",views:"2 572",g:"g1"},
-  {id:"DYxQ3vKs8JG",cat:"re",label:"Недвижимость",title:"Как продать пустырь за максимальный чек",views:"991",g:"g2",img:"after-plot.jpg"},
-  {id:"DZCNJ74sA3M",cat:"re",label:"Земельный участок",title:"Участок → прибыльный проект",views:"261",g:"g3",img:"masterplan.jpg"},
-  {id:"DZOi65gojWn",cat:"re",label:"Рум-тур",title:"AI рум-тур вместо съёмочной группы",views:"219",g:"g1"},
-  {id:"DecUs8vMj09",cat:"brand",label:"Клиентский проект",title:"Проект для Elbruso",views:"188",g:"g2"},
-  {id:"DfjfMjssQr2",cat:"brand",label:"Бренд",title:"Made for Oki",views:"262",g:"g3"},
-  {id:"DXBI9wgDByz",cat:"fashion",label:"Fashion",title:"From another dimension — Yaraznaya Shop",views:"405",g:"g2"},
-  {id:"DdLWrHcMfH8",cat:"art",label:"AI-видео",title:"Визуальный эксперимент",views:"577",g:"g1"},
-  {id:"DZff7nYM0s5",cat:"art",label:"AI-арт",title:"From another world",views:"217",g:"g3"},
-  {id:"DZWd8UjMH00",cat:"art",label:"AI-видео",title:"Атмосферная сцена",views:"275",g:"g2"}
+  {id:"DeCtYL7sIvv",cat:"brand",label:"Архитектура",title:"Ролик для BTS Architects",views:"2 572"},
+  {id:"DYxQ3vKs8JG",cat:"re",label:"Недвижимость",title:"Как продать пустырь за максимальный чек",views:"991"},
+  {id:"DdLWrHcMfH8",cat:"re",label:"Земельный участок",title:"Продаётся участок 2 га",views:"577"},
+  {id:"DecUs8vMj09",cat:"re",label:"Клиент · Алматы",title:"Участок под отель и ресторан",views:"188"},
+  {id:"DZOi65gojWn",cat:"re",label:"Рум-тур",title:"AI рум-тур вместо съёмочной группы",views:"219"},
+  {id:"DZff7nYM0s5",cat:"re",label:"Земельный участок",title:"Участок 115 соток с ПДП",views:"217"},
+  {id:"DZWd8UjMH00",cat:"re",label:"Земельный участок",title:"Участок у гор",views:"275"},
+  {id:"DZCNJ74sA3M",cat:"re",label:"Девелопмент",title:"Участок → прибыльный проект",views:"261"},
+  {id:"DfjfMjssQr2",cat:"brand",label:"Бренд",title:"Рекламный ролик для Oki",views:"262",wide:1}
 ];
-const A="https://kai-studio.higgsfield.app/assets/";
 const grid=document.getElementById('grid');
-grid.innerHTML=WORKS.map((w,i)=>`
-<article class="work" data-cat="${w.cat}" data-id="${w.id}">
-  <div class="art ${w.g}"><img src="https://www.instagram.com/p/${w.id}/media/?size=l" alt="" loading="lazy" onerror="this.remove()"><div class="big">K.A.I</div></div>
+grid.innerHTML=WORKS.map(w=>`
+<article class="work${w.wide?' wide':''}" data-cat="${w.cat}" data-id="${w.id}">
+  <div class="art"><video src="video/${w.id}.mp4" poster="video/${w.id}.jpg" muted loop playsinline preload="none"></video></div>
   <div class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg></div>
-  <div class="info"><div class="cat">${w.label}</div><h3>${w.title}</h3><div class="st"><span>▶ ${w.views} просмотров</span><span>Instagram</span></div></div>
+  <div class="info"><div class="cat">${w.label}</div><h3>${w.title}</h3><div class="st"><span>▶ ${w.views} просмотров</span><a href="https://www.instagram.com/p/${w.id}/" target="_blank" rel="noopener" onclick="event.stopPropagation()">Instagram ↗</a></div></div>
 </article>`).join('');
+/* autoplay cards in view */
+const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{threshold:.35});
+grid.querySelectorAll('video').forEach(v=>vio.observe(v));
 
 /* loader -> hero */
 addEventListener('load',()=>setTimeout(()=>{document.getElementById('loader').classList.add('done');document.body.classList.add('ready');count(document.querySelector('.hero [data-count]'))},1300));
@@ -514,9 +518,9 @@ document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.work').forEach(w=>{const show=b.dataset.f==='all'||w.dataset.cat===b.dataset.f;w.classList.toggle('gone',!show);})});
 
 /* modal */
-const modal=document.getElementById('modal'),mf=document.getElementById('mframe');
-grid.addEventListener('click',e=>{const w=e.target.closest('.work');if(!w)return;mf.src=`https://www.instagram.com/p/${w.dataset.id}/embed/captioned/`;modal.classList.add('open');document.body.style.overflow='hidden'});
-function closeM(){modal.classList.remove('open');document.body.style.overflow='';setTimeout(()=>mf.src='about:blank',400)}
+const modal=document.getElementById('modal'),mv=document.getElementById('mvid');
+grid.addEventListener('click',e=>{const w=e.target.closest('.work');if(!w)return;mv.src=`video/${w.dataset.id}.mp4`;mv.poster=`video/${w.dataset.id}.jpg`;mv.muted=false;mv.play().catch(()=>{});modal.classList.add('open');document.body.style.overflow='hidden'});
+function closeM(){modal.classList.remove('open');document.body.style.overflow='';mv.pause();setTimeout(()=>mv.removeAttribute('src'),400)}
 modal.addEventListener('click',e=>{if(e.target===modal||e.target.classList.contains('x'))closeM()});
 addEventListener('keydown',e=>e.key==='Escape'&&closeM());
 
